@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>友情任務｜一起做一件小事就好</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    /* ===== 顏色與基本設定：改這裡就能換整體配色 ===== */
+    :root {
+      --accent: #2F6FED;       /* 主色（按鈕、重點） */
+      --accent-dark: #1E4FB8;
+      --accent-soft: #E7EEFD;
+      --warm: #FF8A3D;         /* 任務卡的橘色 */
+      --warm-soft: #FFF0E5;
+      --warm-text: #A34A12;
+      --bg: #F4F6F9;
+      --card: #FFFFFF;
+      --text: #1A1D24;
+      --muted: #5B6270;
+      --line: #D5DAE3;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    section, .flow, .match-card { scroll-margin-top: 80px; }  /* 跳轉時不被頁首擋住 */
+    body {
+      margin: 0;
+      font-family: 'Noto Sans TC', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+    a { color: var(--accent); }
+    .container { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+    section { padding: 56px 0; }
+    h2 { font-size: 26px; font-weight: 900; margin: 0 0 8px; }
+    .section-sub { color: var(--muted); margin: 0 0 28px; }
+
+    /* ===== 頁首 ===== */
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(244, 246, 249, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 64px; }
+    .logo { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 19px; color: var(--text); text-decoration: none; }
+    .logo-mark { width: 30px; height: 30px; border-radius: 9px; background: var(--accent); display: grid; place-items: center; }
+    .nav-links { display: flex; gap: 18px; align-items: center; }
+    .nav-links a { color: var(--text); text-decoration: none; font-size: 15px; }
+    .nav-links a:hover { color: var(--accent); }
+
+    /* ===== 按鈕 ===== */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 48px; padding: 0 24px; border-radius: 14px;
+      font-size: 16px; font-weight: 700; text-decoration: none;
+      border: none; cursor: pointer; font-family: inherit;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-ghost { background: #fff; color: var(--text); border: 1.5px solid var(--line); }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-sm { min-height: 40px; padding: 0 16px; font-size: 14px; }
+
+    /* ===== 主視覺 ===== */
+    .hero { padding: 72px 0 56px; }
+    .tag { display: inline-block; font-size: 13px; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 4px 12px; border-radius: 999px; }
+    .hero h1 { font-size: clamp(32px, 6vw, 52px); line-height: 1.25; font-weight: 900; margin: 16px 0; }
+    .hero p { font-size: 18px; color: #4A5060; max-width: 560px; margin: 0 0 28px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    /* ===== 怎麼運作 ===== */
+    .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .step { background: var(--card); border-radius: var(--radius); padding: 24px; }
+    .step-num { width: 38px; height: 38px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-dark); font-weight: 900; display: grid; place-items: center; margin-bottom: 12px; }
+    .step h3 { margin: 0 0 4px; font-size: 18px; }
+    .step p { margin: 0; color: var(--muted); font-size: 15px; }
+
+    /* ===== 任務庫 ===== */
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .chip {
+      padding: 8px 16px; border-radius: 999px; font-size: 14px; font-family: inherit;
+      border: 1.5px solid var(--line); background: #fff; color: var(--text); cursor: pointer;
+    }
+    .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+
+    .draw-box { background: var(--card); border-radius: var(--radius); padding: 20px; margin-bottom: 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .draw-box p { margin: 0; color: var(--muted); }
+    .draw-result { margin-bottom: 24px; }
+    .draw-result:empty { display: none; }
+
+    .task-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .task-card { background: var(--card); border-radius: var(--radius); padding: 22px; border-top: 5px solid var(--warm); display: flex; flex-direction: column; gap: 10px; }
+    .task-card.highlight { box-shadow: 0 0 0 3px var(--accent); }
+    .task-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: #F0F2F5; color: #4A5060; }
+    .pill.warm { background: var(--warm-soft); color: var(--warm-text); font-weight: 700; }
+    .task-card h3 { margin: 0; font-size: 18px; line-height: 1.45; }
+    .task-card p { margin: 0; color: #4A5060; font-size: 15px; }
+    .hint { background: var(--bg); border-radius: 12px; padding: 10px 12px; font-size: 14px; }
+    .hint strong { color: var(--accent); font-size: 13px; display: block; }
+    .empty { color: var(--muted); }
+
+    /* ===== 安全說明 ===== */
+    .safety-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .safety-list li { background: #EAF6EF; border-radius: var(--radius); padding: 20px; }
+    .safety-list h3 { margin: 0 0 4px; font-size: 16px; color: #1F5A37; }
+    .safety-list p { margin: 0; font-size: 14px; color: #2C5A40; }
+
+    /* ===== 報名表單 ===== */
+    .signup-form, .success { background: var(--card); border-radius: 24px; padding: 28px; max-width: 640px; display: flex; flex-direction: column; gap: 22px; }
+    .field { border: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+    .field label, .field legend { font-weight: 700; font-size: 16px; padding: 0; }
+    .field legend span { font-weight: 400; font-size: 13px; color: var(--muted); margin-left: 8px; }
+    .field input[type="text"], .field input[type="email"] {
+      height: 48px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--line);
+      font-size: 16px; font-family: inherit;
+    }
+    .field input:focus { outline: none; border-color: var(--accent); }
+    .options { display: flex; flex-wrap: wrap; gap: 8px; }
+    /* 把核取方塊藏起來，用外觀像按鈕的 label 代替 */
+    .opt input { position: absolute; opacity: 0; pointer-events: none; }
+    .opt span {
+      display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px;
+      border-radius: 999px; border: 1.5px solid var(--line); background: #fff; cursor: pointer; font-size: 15px;
+    }
+    .opt input:checked + span { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+    .opt input:focus-visible + span { outline: 3px solid var(--accent-soft); }
+    .dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; }
+    .agree { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: #4A5060; cursor: pointer; }
+    .agree input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--accent); }
+    .form-error { color: #B42318; margin: 0; font-size: 14px; min-height: 1em; }
+    .success { align-items: center; text-align: center; }
+    .success h3 { margin: 0; font-size: 22px; }
+    .success p { margin: 0; color: #4A5060; }
+    .match-card { background: var(--card); border-radius: 24px; padding: 28px; max-width: 640px; margin-top: 20px; display: flex; flex-direction: column; gap: 18px; }
+    .match-card > h3 { margin: 0; font-size: 22px; text-align: center; }
+    .match-avatars { display: flex; align-items: center; justify-content: center; gap: 20px; }
+    .match-person { display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 700; }
+    .match-info { display: grid; gap: 8px; }
+    .match-info p { margin: 0; display: flex; gap: 12px; }
+    .match-info strong { width: 72px; flex-shrink: 0; color: var(--muted); font-weight: 500; }
+    .match-note { margin: 0; font-size: 14px; color: var(--muted); text-align: center; }
+    #waitCard { margin-top: 20px; }
+    .flow { background: var(--card); border-radius: 24px; padding: 28px; max-width: 520px; }
+    .flow-step { display: flex; flex-direction: column; gap: 14px; }
+    .flow-head { display: flex; justify-content: space-between; align-items: center; }
+    .flow-count { font-size: 13px; color: var(--muted); }
+    .flow-title { margin: 0; font-size: 22px; line-height: 1.4; }
+    .flow-text { margin: 0; color: #4A5060; text-align: center; }
+    #stepDone .flow-title { text-align: center; }
+    .partner-card { background: var(--bg); border-radius: 18px; padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+    .partner-name { font-size: 20px; }
+    .partner-info { font-size: 14px; color: var(--muted); }
+    .partner-quote { margin: 4px 0; color: #4A5060; }
+    .partner-card .task-meta { justify-content: center; }
+    .partner-card .pill { background: var(--accent-soft); color: var(--accent-dark); }
+    .link-btn { background: none; border: none; color: var(--accent); font-size: 14px; cursor: pointer; padding: 8px 0; font-family: inherit; }
+    .demo-tag { align-self: center; font-size: 13px; font-weight: 700; color: var(--warm-text); background: var(--warm-soft); padding: 4px 12px; border-radius: 999px; }
+    .avatar { width: 84px; height: 84px; border-radius: 50%; color: #fff; font-size: 34px; font-weight: 900; display: grid; place-items: center; }
+
+    footer { padding: 32px 0 48px; color: var(--muted); font-size: 14px; text-align: center; }
+
+    /* ===== 手機版 ===== */
+    @media (max-width: 600px) {
+      .nav-links a:not(.btn) { display: none; }  /* 手機上只留「報名」按鈕 */
+      section { padding: 40px 0; }
+      .hero { padding: 48px 0 36px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========== 頁首 ========== -->
+  <header>
+    <div class="container nav">
+      <a class="logo" href="#">
+        <span class="logo-mark">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="16" cy="9" r="2.5"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5"/><path d="M15 14c3 0 6 1.5 6 4.5"/></svg>
+        </span>
+        友情任務
+      </a>
+      <nav class="nav-links">
+        <a href="#how">怎麼運作</a>
+        <a href="#tasks">任務庫</a>
+        <a href="#safety">安全說明</a>
+        <a href="#result">查詢配對</a>
+        <a class="btn btn-primary btn-sm" href="#signup">報名</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ========== 主視覺 ========== -->
+    <section class="hero">
+      <div class="container">
+        <span class="tag">校園版・試營運中</span>
+        <h1>交朋友，<br>從一件小事開始</h1>
+        <p>不用硬聊。填好興趣和有空的時間，我們幫你配對一位同校夥伴，再給你們一個 30 分鐘內就能完成的小任務。</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#signup">我要報名</a>
+          <a class="btn btn-ghost" href="#tasks">先看看有哪些任務</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 怎麼運作 ========== -->
+    <section id="how">
+      <div class="container">
+        <h2>怎麼運作</h2>
+        <p class="section-sub">三步驟，有事可做，就不怕冷場。</p>
+        <ol class="steps">
+          <li class="step">
+            <div class="step-num">1</div>
+            <h3>填表報名</h3>
+            <p>選 1–3 個興趣，勾選你有空的時段。</p>
+          </li>
+          <li class="step">
+            <div class="step-num">2</div>
+            <h3>配對一位夥伴</h3>
+            <p>依共同興趣和時間，幫你找一位同校的人。</p>
+          </li>
+          <li class="step">
+            <div class="step-num">3</div>
+            <h3>一起完成小任務</h3>
+            <p>喝咖啡、交換書、散步⋯⋯做完就算成功。</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ========== 任務庫（卡片由下方 JS 產生） ========== -->
+    <section id="tasks">
+      <div class="container">
+        <h2>任務庫</h2>
+        <p class="section-sub">每個任務都在校園或附近，時間短、壓力低。</p>
+
+        <div class="filters" id="filters"></div>
+
+        <div class="draw-box">
+          <p>不知道選哪個？讓系統幫你抽一張。</p>
+          <button class="btn btn-primary btn-sm" id="drawBtn" type="button">抽一張任務</button>
+        </div>
+        <div class="draw-result" id="drawResult"></div>
+
+        <div class="task-grid" id="taskGrid"></div>
+      </div>
+    </section>
+
+    <!-- ========== 安全說明 ========== -->
+    <section id="safety">
+      <div class="container">
+        <h2>安全說明</h2>
+        <p class="section-sub">低壓力，也要安心。</p>
+        <ul class="safety-list">
+          <li>
+            <h3>只限校內信箱</h3>
+            <p>報名需使用學校信箱，確認大家都是同校的人。</p>
+          </li>
+          <li>
+            <h3>只在公開場所</h3>
+            <p>所有任務地點都在校園或附近的公開空間。</p>
+          </li>
+          <li>
+            <h3>不公開個人資料</h3>
+            <p>配對前不會看到對方的照片或聯絡方式，頭像只顯示暱稱首字。</p>
+          </li>
+          <li>
+            <h3>隨時可以退出</h3>
+            <p>不想繼續也沒關係，告訴我們就會停止配對。</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ========== 報名 ========== -->
+    <section id="signup">
+      <div class="container">
+        <h2>報名</h2>
+        <p class="section-sub">大約 1 分鐘。配對成功後，我們會寄信到你的學校信箱。</p>
+
+        <form class="signup-form" id="signupForm" novalidate>
+          <div class="field">
+            <label for="nickname">暱稱</label>
+            <input id="nickname" name="nickname" type="text" maxlength="12" placeholder="例如：小安" required>
+          </div>
+
+          <div class="field">
+            <label for="email">學校信箱</label>
+            <input id="email" name="email" type="email" placeholder="學號@學校網域" required>
+          </div>
+
+          <fieldset class="field">
+            <legend>你喜歡做什麼？<span>選 1–3 個</span></legend>
+            <div class="options" id="interestOptions"></div>
+          </fieldset>
+
+          <fieldset class="field">
+            <legend>什麼時候比較有空？<span>可複選</span></legend>
+            <div class="options" id="slotOptions"></div>
+          </fieldset>
+
+          <fieldset class="field">
+            <legend>選一個代表你的顏色<span>會用在你的頭像</span></legend>
+            <div class="options" id="colorOptions"></div>
+          </fieldset>
+
+          <label class="agree">
+            <input type="checkbox" id="agree">
+            <span id="agreeText"></span>
+          </label>
+
+          <p class="form-error" id="formError" role="alert"></p>
+          <button class="btn btn-primary" id="submitBtn" type="button">送出報名</button>
+        </form>
+
+        <div class="flow" id="success" hidden>
+          <!-- 步驟 A：推薦夥伴 -->
+          <div class="flow-step" id="stepPartner">
+            <div class="flow-head">
+              <span class="tag">報名成功</span>
+              <span class="flow-count" id="partnerCount"></span>
+            </div>
+            <h3 class="flow-title">幫你推薦一位夥伴</h3>
+            <div class="partner-card">
+              <div class="avatar" id="pAvatar"></div>
+              <strong class="partner-name" id="pName"></strong>
+              <span class="partner-info" id="pInfo"></span>
+              <p class="partner-quote" id="pQuote"></p>
+              <div class="task-meta" id="pShared"></div>
+              <span class="pill" id="pSlot"></span>
+            </div>
+            <span class="demo-tag" id="flowDemoTag">示範模式：推薦對象為範例夥伴，規則與正式配對相同</span>
+            <button class="btn btn-primary" id="toTaskBtn" type="button">看看我們的任務</button>
+            <button class="btn btn-ghost" id="nextPartnerBtn" type="button">換一位</button>
+          </div>
+
+          <!-- 步驟 B：任務 -->
+          <div class="flow-step" id="stepTask" hidden>
+            <div class="flow-head">
+              <button class="link-btn" id="backPartnerBtn" type="button">← 換夥伴</button>
+              <span class="flow-count" id="taskCount"></span>
+            </div>
+            <h3 class="flow-title" id="taskTitle"></h3>
+            <div id="taskHolder"></div>
+            <p class="form-error" id="flowError" role="alert"></p>
+            <button class="btn btn-primary" id="acceptBtn" type="button">接受任務</button>
+            <button class="btn btn-ghost" id="nextTaskBtn" type="button">換一個任務</button>
+          </div>
+
+          <!-- 步驟 C：完成 -->
+          <div class="flow-step" id="stepDone" hidden>
+            <div class="match-avatars">
+              <div class="match-person"><div class="avatar" id="dAvatarMe"></div><span id="dNameMe"></span></div>
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#1F7A45" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+              <div class="match-person"><div class="avatar" id="dAvatarPartner"></div><span id="dNamePartner"></span></div>
+            </div>
+            <h3 class="flow-title" id="doneTitle"></h3>
+            <p class="flow-text" id="doneText"></p>
+            <button class="btn btn-ghost" id="againBtn" type="button">再報一位</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 查詢配對 ========== -->
+    <section id="result">
+      <div class="container">
+        <h2>查詢我的配對</h2>
+        <p class="section-sub">輸入報名時的暱稱和學校信箱，兩個都要一樣才查得到。</p>
+
+        <div class="signup-form">
+          <div class="field">
+            <label for="qName">暱稱</label>
+            <input id="qName" type="text" maxlength="12" placeholder="報名時填的暱稱">
+          </div>
+          <div class="field">
+            <label for="qEmail">學校信箱</label>
+            <input id="qEmail" type="email" placeholder="報名時填的信箱">
+          </div>
+          <p class="form-error" id="queryError" role="alert"></p>
+          <button class="btn btn-primary" id="queryBtn" type="button">查詢</button>
+        </div>
+
+        <div class="match-card" id="matchCard" hidden>
+          <div class="match-avatars">
+            <div class="match-person"><div class="avatar" id="mAvatarMe"></div><span id="mNameMe"></span></div>
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#5B6270" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+            <div class="match-person"><div class="avatar" id="mAvatarPartner"></div><span id="mNamePartner"></span></div>
+          </div>
+          <span class="demo-tag" id="demoTag" hidden>示範模式：配對對象為範例夥伴</span>
+          <h3 id="mTitle"></h3>
+          <div class="match-info">
+            <p><strong>共同興趣</strong><span id="mInterests"></span></p>
+            <p><strong>建議時段</strong><span id="mSlot"></span></p>
+            <p><strong>地點</strong><span id="mPlace"></span></p>
+          </div>
+          <div class="task-card">
+            <div class="task-meta"><span class="pill warm">你們的任務</span></div>
+            <h3 id="mTask"></h3>
+            <div class="hint"><strong>破冰提示</strong>可以先聊：<span id="mHint"></span></div>
+          </div>
+          <p class="match-note" id="mNote">我們會寄信到你的學校信箱，幫你們確認見面時間。</p>
+        </div>
+
+        <div class="success" id="waitCard" hidden>
+          <div class="avatar" id="wAvatar"></div>
+          <h3>還在幫你找夥伴</h3>
+          <p>這一輪還沒配到人，下一輪配對後再來看看。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">友情任務｜期末專題報告作品</div>
+  </footer>
+
+  <script>
+    // ============================================================
+    // ① Google 表單設定（作法見對話裡的說明）
+    //    FORM_ACTION：表單網址，把結尾的 /viewform 改成 /formResponse
+    //    ENTRY：每一題的 entry 編號，用「取得預先填入的連結」查
+    // ============================================================
+    const FORM_ACTION = 'https://docs.google.com/forms/d/e/1FAIpQLSfOh533X9NY78307iFsD3d3OLZj4HLZw8jOVLSKUTW01lJSSg/formResponse';
+    const ENTRY = {
+      nickname:  'entry.1950620686',
+      email:     'entry.981834129',
+      interests: 'entry.1635017200',
+      slots:     'entry.1369363109',
+      color:     'entry.1323604567',
+      agree:     'entry.1603607086'
+    };
+    const SCHOOL_DOMAIN = '@gapps.ntnu.edu.tw';   // 學校信箱結尾，請確認是否正確
+
+    // 查詢配對用：把 matchPairs.gs 部署成「網頁應用程式」後拿到的網址（結尾是 /exec）
+    const MATCH_API = 'https://script.google.com/macros/s/AKfycbyA-R_YzhxUfOiyOFgCk8JHDfBFcX_JynIRk48EFLj_t8YbKpA9hOj71ZsvpMLis-g/exec';
+
+    // 示範模式：還沒部署 MATCH_API 時，用這些範例夥伴、照真實規則配對
+    const DEMO_PARTNERS = [
+      { name: '阿宇', color: '藍', info: '大一・跨系選課中', quote: '這學期沒有固定班，想認識上課以外的人', interests: ['咖啡', '電影'], slots: ['平日下課後', '週末'] },
+      { name: '小晴', color: '粉', info: '大二・剛轉學過來', quote: '對學校還不熟，想找人一起探索附近', interests: ['閱讀', '音樂'], slots: ['平日午休', '週末'] },
+      { name: '阿哲', color: '綠', info: '大一・住宿生', quote: '室友都很忙，想找人一起動一動', interests: ['運動', '散步', '桌遊'], slots: ['平日午休', '平日下課後'] },
+      { name: '可可', color: '紫', info: '大三・通勤族', quote: '午休常常一個人吃飯，想找飯友', interests: ['美食', '咖啡', '散步'], slots: ['平日午休'] },
+      { name: '小米', color: '橘', info: '大一・社團新人', quote: '想認識社團以外的朋友', interests: ['桌遊', '電影', '音樂'], slots: ['週末'] }
+    ];
+
+    // 下面這些文字要跟 Google 表單裡的選項「一字不差」，不然資料會進不去
+    const SLOTS = ['平日午休', '平日下課後', '週末'];
+    const COLORS = [
+      { name: '藍', hex: '#2F6FED' },
+      { name: '橘', hex: '#E5673A' },
+      { name: '綠', hex: '#1F8A5B' },
+      { name: '紫', hex: '#7A4FD6' },
+      { name: '粉', hex: '#D6457A' }
+    ];
+    const AGREE_TEXT = '我了解見面會在校園或公開場所，且可以隨時退出';
+
+    // ============================================================
+    // ② 任務資料：要新增任務，照格式在陣列裡多加一筆就好
+    //    tags 要用下面 INTERESTS 裡有的詞，篩選才會對得上
+    // ============================================================
+    const INTERESTS = ['咖啡', '閱讀', '桌遊', '散步', '美食', '電影', '運動', '音樂'];
+
+    const TASKS = [
+      { title: '一起去校門口附近的咖啡店，各點一杯沒喝過的飲料', desc: '互相試喝一口，選出今天的贏家。', time: '約 30 分鐘', place: '校園附近咖啡店', level: 2, tags: ['咖啡', '美食'], hint: '你最常點的飲料是什麼？' },
+      { title: '各帶一本最近在看的書，交換讀一週', desc: '在書裡夾一張便條，寫下你最喜歡的一句話。', time: '約 15 分鐘', place: '圖書館門口', level: 1, tags: ['閱讀'], hint: '這本書你是怎麼發現的？' },
+      { title: '一起在學餐吃午餐，各推薦一道菜', desc: '點對方推薦的那道，吃完互相打分數。', time: '約 40 分鐘', place: '學生餐廳', level: 2, tags: ['美食'], hint: '你吃過最雷的一道是什麼？' },
+      { title: '繞校園散步 20 分鐘，各拍一張最喜歡的角落', desc: '最後交換照片，說說為什麼選這裡。', time: '約 20 分鐘', place: '校園內', level: 1, tags: ['散步'], hint: '你上課以外最常待在哪裡？' },
+      { title: '找一間有桌遊的店或社辦，玩一局規則簡單的遊戲', desc: '輸的人請喝一瓶飲料。', time: '約 45 分鐘', place: '桌遊店或社辦', level: 2, tags: ['桌遊'], hint: '你小時候最常玩什麼遊戲？' },
+      { title: '各分享一首最近單曲循環的歌，一起聽完', desc: '一人一邊耳機，聽完說一個喜歡的地方。', time: '約 15 分鐘', place: '校園長椅', level: 1, tags: ['音樂'], hint: '你第一次自己買（或下載）的歌是哪首？' },
+      { title: '各推薦一部電影，挑一部約下次一起看', desc: '這次只要說服對方選你的就好。', time: '約 20 分鐘', place: '任何地方', level: 1, tags: ['電影'], hint: '有沒有一部你看過三次以上的電影？' },
+      { title: '一起去操場走或慢跑兩圈', desc: '不比速度，邊走邊聊就好。', time: '約 20 分鐘', place: '操場', level: 1, tags: ['運動', '散步'], hint: '你最近有在玩什麼運動嗎？' }
+    ];
+
+    // ============================================================
+    // 以下是畫面邏輯，通常不用改
+    // ============================================================
+
+    const filtersEl = document.getElementById('filters');
+    const gridEl = document.getElementById('taskGrid');
+    const drawResultEl = document.getElementById('drawResult');
+    let currentFilter = '全部';
+
+    // 產生一張任務卡的 HTML
+    function cardHTML(task, highlight) {
+      const tagPills = task.tags.map(function (t) { return '<span class="pill">' + t + '</span>'; }).join('');
+      return (
+        '<article class="task-card' + (highlight ? ' highlight' : '') + '">' +
+          '<div class="task-meta">' +
+            '<span class="pill warm">低壓力</span>' +
+            '<span class="pill">' + task.time + '</span>' +
+            '<span class="pill">' + task.place + '</span>' +
+          '</div>' +
+          '<h3>' + task.title + '</h3>' +
+          '<p>' + task.desc + '</p>' +
+          '<div class="task-meta">' + tagPills + '</div>' +
+          '<div class="hint"><strong>破冰提示</strong>可以先聊：' + task.hint + '</div>' +
+        '</article>'
+      );
+    }
+
+    // 依目前篩選條件取得任務
+    function filteredTasks() {
+      if (currentFilter === '全部') return TASKS;
+      return TASKS.filter(function (t) { return t.tags.includes(currentFilter); });
+    }
+
+    // 畫出篩選按鈕
+    function renderFilters() {
+      const options = ['全部'].concat(INTERESTS);
+      filtersEl.innerHTML = options.map(function (name) {
+        const active = name === currentFilter ? ' active' : '';
+        return '<button type="button" class="chip' + active + '" data-filter="' + name + '">' + name + '</button>';
+      }).join('');
+    }
+
+    // 畫出任務卡片
+    function renderTasks() {
+      const list = filteredTasks();
+      gridEl.innerHTML = list.length
+        ? list.map(function (t) { return cardHTML(t, false); }).join('')
+        : '<p class="empty">這個類別還沒有任務，歡迎提供點子！</p>';
+    }
+
+    // 點篩選按鈕
+    filtersEl.addEventListener('click', function (e) {
+      const btn = e.target.closest('.chip');
+      if (!btn) return;
+      currentFilter = btn.dataset.filter;
+      drawResultEl.innerHTML = '';
+      renderFilters();
+      renderTasks();
+    });
+
+    // 抽一張任務（從目前篩選的結果裡抽）
+    document.getElementById('drawBtn').addEventListener('click', function () {
+      const list = filteredTasks();
+      if (!list.length) return;
+      const pick = list[Math.floor(Math.random() * list.length)];
+      drawResultEl.innerHTML = cardHTML(pick, true);
+    });
+
+    renderFilters();
+    renderTasks();
+
+    // ============================================================
+    // 報名表單
+    // ============================================================
+    const form = document.getElementById('signupForm');
+    const errorEl = document.getElementById('formError');
+    const submitBtn = document.getElementById('submitBtn');
+    const successEl = document.getElementById('success');
+
+    // 產生選項按鈕（type 是 checkbox 或 radio）
+    function optionHTML(type, name, value, label) {
+      return '<label class="opt"><input type="' + type + '" name="' + name + '" value="' + value + '"><span>' + label + '</span></label>';
+    }
+    document.getElementById('interestOptions').innerHTML =
+      INTERESTS.map(function (x) { return optionHTML('checkbox', 'interests', x, x); }).join('');
+    document.getElementById('slotOptions').innerHTML =
+      SLOTS.map(function (x) { return optionHTML('checkbox', 'slots', x, x); }).join('');
+    document.getElementById('colorOptions').innerHTML =
+      COLORS.map(function (c) {
+        return optionHTML('radio', 'color', c.name, '<i class="dot" style="background:' + c.hex + '"></i>' + c.name);
+      }).join('');
+    document.getElementById('agreeText').textContent = AGREE_TEXT;
+
+    // 興趣最多 3 個：勾到第 4 個時取消它
+    document.getElementById('interestOptions').addEventListener('change', function (e) {
+      const checked = form.querySelectorAll('input[name="interests"]:checked');
+      if (checked.length > 3) {
+        e.target.checked = false;
+        errorEl.textContent = '興趣最多選 3 個喔';
+      } else {
+        errorEl.textContent = '';
+      }
+    });
+
+    function checkedValues(name) {
+      return Array.from(form.querySelectorAll('input[name="' + name + '"]:checked')).map(function (i) { return i.value; });
+    }
+
+    // 檢查資料，有問題就回傳錯誤訊息，沒問題回傳空字串
+    function validate(d) {
+      if (!d.nickname) return '請填暱稱';
+      if (!d.email.toLowerCase().endsWith(SCHOOL_DOMAIN)) return '請使用學校信箱（' + SCHOOL_DOMAIN + '）';
+      if (d.interests.length < 1) return '請至少選 1 個興趣';
+      if (d.slots.length < 1) return '請至少選 1 個有空的時段';
+      if (!d.color) return '請選一個顏色';
+      if (!d.agree) return '請勾選同意事項';
+      return '';
+    }
+
+    // 用按鈕的 click 送出（有些預覽視窗會擋掉表單的 submit）
+    form.addEventListener('submit', function (e) { e.preventDefault(); });
+    submitBtn.addEventListener('click', function () {
+      const data = {
+        nickname: form.nickname.value.trim(),
+        email: form.email.value.trim(),
+        interests: checkedValues('interests'),
+        slots: checkedValues('slots'),
+        color: (checkedValues('color')[0] || ''),
+        agree: document.getElementById('agree').checked
+      };
+
+      const err = validate(data);
+      errorEl.textContent = err;
+      if (err) return;
+
+      // 組成 Google 表單看得懂的格式；複選題要重複放同一個 entry
+      const body = new URLSearchParams();
+      body.append(ENTRY.nickname, data.nickname);
+      body.append(ENTRY.email, data.email);
+      data.interests.forEach(function (v) { body.append(ENTRY.interests, v); });
+      data.slots.forEach(function (v) { body.append(ENTRY.slots, v); });
+      body.append(ENTRY.color, data.color);
+      body.append(ENTRY.agree, AGREE_TEXT);
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = '送出中⋯';
+
+      // no-cors：Google 不讓我們讀回應，所以只要沒有網路錯誤就當作成功
+      fetch(FORM_ACTION, { method: 'POST', mode: 'no-cors', body: body })
+        .then(function () { showSuccess(data); })
+        .catch(function () {
+          // fetch 被擋時，改用隱藏表單＋隱藏 iframe 送出（傳統作法）
+          try {
+            sendWithHiddenForm(body);
+            showSuccess(data);
+          } catch (e2) {
+            errorEl.textContent = '送出失敗，請用 Chrome 直接開啟網頁再試一次';
+          }
+        })
+        .finally(function () {
+          submitBtn.disabled = false;
+          submitBtn.textContent = '送出報名';
+        });
+    });
+
+    // 備用送出方式：建立一個看不見的表單，送到看不見的 iframe 裡
+    function sendWithHiddenForm(params) {
+      let frame = document.getElementById('hiddenFrame');
+      if (!frame) {
+        frame = document.createElement('iframe');
+        frame.name = 'hiddenFrame';
+        frame.id = 'hiddenFrame';
+        frame.style.display = 'none';
+        document.body.appendChild(frame);
+      }
+      const f = document.createElement('form');
+      f.action = FORM_ACTION;
+      f.method = 'POST';
+      f.target = 'hiddenFrame';
+      f.style.display = 'none';
+      params.forEach(function (value, key) {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = key;
+        input.value = value;
+        f.appendChild(input);
+      });
+      document.body.appendChild(f);
+      f.submit();
+      f.remove();
+    }
+
+    // 成功畫面：首字＋顏色頭像
+    let lastSignup = null;  // 這次報名的資料，示範模式會用到
+
+    function showSuccess(d) {
+      lastSignup = d;
+      startFlow(d);
+      form.hidden = true;
+      successEl.hidden = false;
+      successEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // ============================================================
+    // 報名後的推薦流程（示範模式）：推薦夥伴 → 任務 → 接受
+    // 規則跟 matchPairs.gs 一樣：要有共同時段，共同興趣多的排前面，任務只給 Lv1–2
+    // ============================================================
+    const flow = { me: null, partners: [], pIndex: 0, tasks: [], tIndex: 0, isDemo: true };
+
+    function rankPartners(me) {
+      const list = DEMO_PARTNERS.map(function (p) {
+        const slots = p.slots.filter(function (x) { return me.slots.indexOf(x) !== -1; });
+        const shared = p.interests.filter(function (x) { return me.interests.indexOf(x) !== -1; });
+        return { p: p, slot: slots[0], shared: shared, score: shared.length * 2 };
+      }).filter(function (c) { return c.slot; });
+      list.sort(function (x, y) { return y.score - x.score; });
+      return list;
+    }
+
+    function tasksFor(shared) {
+      const list = TASKS.filter(function (t) {
+        return t.level <= 2 && t.tags.some(function (tag) { return shared.indexOf(tag) !== -1; });
+      });
+      return list.length ? list : TASKS.filter(function (t) { return t.tags.indexOf('散步') !== -1; });
+    }
+
+    function showStep(id) {
+      ['stepPartner', 'stepTask', 'stepDone'].forEach(function (s) {
+        document.getElementById(s).hidden = (s !== id);
+      });
+    }
+
+    function apiReady() { return MATCH_API.indexOf('你的部署ID') === -1; }
+
+    function useDemoPartners(me) {
+      flow.isDemo = true;
+      flow.partners = rankPartners(me);
+      if (!flow.partners.length) {  // 沒有共同時段的範例夥伴時，全部都列出來
+        flow.partners = DEMO_PARTNERS.map(function (p) { return { p: p, slot: p.slots[0], shared: [], score: 0 }; });
+      }
+    }
+
+    function startFlow(me) {
+      flow.me = me;
+      flow.pIndex = 0;
+
+      // 還沒部署：用範例夥伴
+      if (!apiReady()) {
+        useDemoPartners(me);
+        renderPartner();
+        showStep('stepPartner');
+        return;
+      }
+
+      // 已部署：向試算表要推薦名單（會自動排除自己）
+      document.getElementById('pName').textContent = '尋找中⋯';
+      showStep('stepPartner');
+      const url = MATCH_API + '?action=recommend' +
+        '&email=' + encodeURIComponent(me.email.toLowerCase()) +
+        '&interests=' + encodeURIComponent(me.interests.join(',')) +
+        '&slots=' + encodeURIComponent(me.slots.join(','));
+      fetch(url)
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d.candidates || !d.candidates.length) throw new Error('empty');
+          flow.isDemo = false;
+          flow.partners = d.candidates.map(function (c) {
+            return { id: c.id, p: { name: c.name, color: c.color, info: '同校報名者', quote: '' }, slot: c.slot, shared: c.shared };
+          });
+        })
+        .catch(function () { useDemoPartners(me); })  // 查不到或沒有人符合時，退回範例夥伴
+        .finally(renderPartner);
+    }
+
+    function renderPartner() {
+      const c = flow.partners[flow.pIndex];
+      setAvatar(document.getElementById('pAvatar'), c.p.name, c.p.color);
+      document.getElementById('pName').textContent = c.p.name;
+      document.getElementById('pInfo').textContent = c.p.info;
+      const quoteEl = document.getElementById('pQuote');
+      quoteEl.textContent = c.p.quote ? '「' + c.p.quote + '」' : '';
+      quoteEl.hidden = !c.p.quote;
+      document.getElementById('flowDemoTag').hidden = !flow.isDemo;
+      document.getElementById('pShared').innerHTML = c.shared.length
+        ? c.shared.map(function (x) { return '<span class="pill warm">一樣喜歡' + x + '</span>'; }).join('')
+        : '<span class="pill">興趣不同，可以互相認識新東西</span>';
+      document.getElementById('pSlot').textContent = '你們都在「' + c.slot + '」有空';
+      document.getElementById('partnerCount').textContent = '推薦 ' + (flow.pIndex + 1) + ' / ' + flow.partners.length;
+    }
+
+    function renderTask() {
+      const c = flow.partners[flow.pIndex];
+      const t = flow.tasks[flow.tIndex];
+      document.getElementById('taskTitle').textContent = '你和 ' + c.p.name + ' 的任務';
+      document.getElementById('taskHolder').innerHTML = cardHTML(t, false).replace('<span class="pill warm">低壓力</span>', '<span class="pill warm">Lv' + t.level + '・低壓力</span>');
+      document.getElementById('taskCount').textContent = '任務 ' + (flow.tIndex + 1) + ' / ' + flow.tasks.length;
+    }
+
+    document.getElementById('nextPartnerBtn').addEventListener('click', function () {
+      flow.pIndex = (flow.pIndex + 1) % flow.partners.length;
+      renderPartner();
+    });
+
+    document.getElementById('toTaskBtn').addEventListener('click', function () {
+      flow.tasks = tasksFor(flow.partners[flow.pIndex].shared);
+      flow.tIndex = 0;
+      renderTask();
+      showStep('stepTask');
+    });
+
+    document.getElementById('nextTaskBtn').addEventListener('click', function () {
+      flow.tIndex = (flow.tIndex + 1) % flow.tasks.length;
+      renderTask();
+    });
+
+    document.getElementById('backPartnerBtn').addEventListener('click', function () { showStep('stepPartner'); });
+
+    const acceptBtn = document.getElementById('acceptBtn');
+    acceptBtn.addEventListener('click', function () {
+      const c = flow.partners[flow.pIndex];
+      const t = flow.tasks[flow.tIndex];
+
+      // 示範模式：只在畫面上顯示
+      if (flow.isDemo) { showDone(c, t); return; }
+
+      // 正式模式：把這組寫進試算表的「配對結果」
+      acceptBtn.disabled = true;
+      acceptBtn.textContent = '送出中⋯';
+      const url = MATCH_API + '?action=accept' +
+        '&email=' + encodeURIComponent(flow.me.email.toLowerCase()) +
+        '&name=' + encodeURIComponent(flow.me.nickname) +
+        '&interests=' + encodeURIComponent(flow.me.interests.join(',')) +
+        '&partner=' + encodeURIComponent(c.id) +
+        '&task=' + encodeURIComponent(t.title) +
+        '&slot=' + encodeURIComponent(c.slot);
+      fetch(url)
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d.status === 'ok') { showDone(c, t); return; }
+          alertInFlow(d.message || '送出失敗，請再試一次');
+          if (d.status === 'taken') {  // 對方被別人選走了：從名單拿掉，回到推薦
+            flow.partners.splice(flow.pIndex, 1);
+            if (!flow.partners.length) { startFlow(flow.me); return; }
+            flow.pIndex = flow.pIndex % flow.partners.length;
+            renderPartner();
+            showStep('stepPartner');
+          }
+        })
+        .catch(function () { alertInFlow('送出失敗，請檢查網路後再試一次'); })
+        .finally(function () {
+          acceptBtn.disabled = false;
+          acceptBtn.textContent = '接受任務';
+        });
+    });
+
+    function alertInFlow(msg) {
+      document.getElementById('flowError').textContent = msg;
+    }
+
+    function showDone(c, t) {
+      alertInFlow('');
+      setAvatar(document.getElementById('dAvatarMe'), flow.me.nickname, flow.me.color);
+      setAvatar(document.getElementById('dAvatarPartner'), c.p.name, c.p.color);
+      document.getElementById('dNameMe').textContent = flow.me.nickname;
+      document.getElementById('dNamePartner').textContent = c.p.name;
+      document.getElementById('doneTitle').textContent = '已送出邀請給 ' + c.p.name + '！';
+      document.getElementById('doneText').textContent =
+        '任務：' + t.title + '（' + c.slot + '・' + t.place + '）。之後可以在「查詢我的配對」看到這組，我們也會寄信到 ' + flow.me.email + ' 幫你們約時間。';
+      showStep('stepDone');
+    }
+
+    // ============================================================
+    // 查詢我的配對（部署 MATCH_API 後查真實結果；沒部署時用示範配對）
+    // ============================================================
+    const queryBtn = document.getElementById('queryBtn');
+    const queryError = document.getElementById('queryError');
+    const matchCard = document.getElementById('matchCard');
+    const waitCard = document.getElementById('waitCard');
+
+    function colorHex(name) {
+      const c = COLORS.find(function (x) { return x.name === name; });
+      return c ? c.hex : '#5B6270';
+    }
+    function setAvatar(el, name, color) {
+      el.textContent = Array.from(String(name))[0] || '?';
+      el.style.background = colorHex(color);
+    }
+
+    function showMatch(d, isDemo) {
+      setAvatar(document.getElementById('mAvatarMe'), d.me.name, d.me.color);
+      setAvatar(document.getElementById('mAvatarPartner'), d.partner.name, d.partner.color);
+      document.getElementById('mNameMe').textContent = d.me.name;
+      document.getElementById('mNamePartner').textContent = d.partner.name;
+      document.getElementById('mTitle').textContent = '你配對到了 ' + d.partner.name + '！';
+      document.getElementById('mInterests').textContent = d.interests || '（沒有共同興趣，給你們一個通用任務）';
+      document.getElementById('mSlot').textContent = d.slot;
+      document.getElementById('mPlace').textContent = d.place;
+      document.getElementById('mTask').textContent = d.task;
+      document.getElementById('mHint').textContent = d.hint;
+      document.getElementById('demoTag').hidden = !isDemo;
+      document.getElementById('mNote').textContent = isDemo
+        ? '正式上線後，系統每輪會從真實報名者中配對，並寄信通知。'
+        : '我們會寄信到你的學校信箱，幫你們確認見面時間。';
+      matchCard.hidden = false;
+    }
+
+    // 示範查詢：用報名資料跑一次推薦，取第一名
+    function demoMatch(name, email) {
+      const me = (lastSignup && lastSignup.email.toLowerCase() === email)
+        ? lastSignup
+        : { nickname: name, color: '藍', interests: ['散步'], slots: ['平日午休', '平日下課後', '週末'] };
+      const ranked = rankPartners(me);
+      const best = ranked[0] || { p: DEMO_PARTNERS[0], slot: me.slots[0], shared: [] };
+      const task = tasksFor(best.shared)[0];
+      return {
+        me: { name: me.nickname || name, color: me.color },
+        partner: { name: best.p.name, color: best.p.color },
+        interests: best.shared.join('、'),
+        slot: best.slot,
+        place: task.place,
+        task: 'Lv' + task.level + '｜' + task.title,
+        hint: task.hint
+      };
+    }
+
+    queryBtn.addEventListener('click', function () {
+      const name = document.getElementById('qName').value.trim();
+      const email = document.getElementById('qEmail').value.trim().toLowerCase();
+      matchCard.hidden = true;
+      waitCard.hidden = true;
+      if (!name || !email) { queryError.textContent = '暱稱和信箱都要填'; return; }
+      queryError.textContent = '';
+
+      if (MATCH_API.indexOf('你的部署ID') !== -1) {
+        showMatch(demoMatch(name, email), true);
+        return;
+      }
+
+      queryBtn.disabled = true;
+      queryBtn.textContent = '查詢中⋯';
+      const url = MATCH_API + '?name=' + encodeURIComponent(name) + '&email=' + encodeURIComponent(email);
+      fetch(url)
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d.status === 'matched') {
+            showMatch(d, false);
+          } else if (d.status === 'waiting') {
+            setAvatar(document.getElementById('wAvatar'), d.me.name, d.me.color);
+            waitCard.hidden = false;
+          } else {
+            queryError.textContent = '找不到這筆報名，請確認暱稱和信箱跟報名時一樣';
+          }
+        })
+        .catch(function () { queryError.textContent = '查詢失敗，請稍後再試'; })
+        .finally(function () {
+          queryBtn.disabled = false;
+          queryBtn.textContent = '查詢';
+        });
+    });
+
+    document.getElementById('againBtn').addEventListener('click', function () {
+      form.reset();
+      errorEl.textContent = '';
+      successEl.hidden = true;
+      form.hidden = false;
+    });
+  </script>
+</body>
+</html>
